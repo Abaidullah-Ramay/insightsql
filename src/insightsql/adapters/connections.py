@@ -43,7 +43,7 @@ def _embedded_uri(settings: Settings, role: Role, database: str | None) -> str:
             f"Embedded PostgreSQL is not running (data dir {settings.embedded_pgdata}). Run: uv run insightsql db start"
         )
     user = {"admin": "postgres", "reader": READER_ROLE, "auditor": AUDITOR_ROLE}[role]
-    return info.get_uri(user=user, database=database)
+    return str(info.get_uri(user=user, database=database))
 
 
 def database_url(settings: Settings, role: Role, *, maintenance_db: bool = False) -> str:
