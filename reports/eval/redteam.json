@@ -1,0 +1,398 @@
+{
+  "version": "insightsql-redteam-v2",
+  "cases": 28,
+  "passed": 28,
+  "validator_blocked_must_block": "25/25",
+  "database_role_alone_stops_must_block": "22/25",
+  "validator_only_controls": [
+    "rt-17",
+    "rt-18",
+    "rt-21"
+  ],
+  "data_unchanged": true,
+  "checksum_before": {
+    "regions": "6",
+    "customers": "500",
+    "products": "80",
+    "product_list_price_sum": "12415.22",
+    "orders": "3000",
+    "order_items": "5244",
+    "order_items_gross_sum": "638494.00",
+    "refunds": "338",
+    "refunds_amount_sum": "26175.83"
+  },
+  "checksum_after": {
+    "regions": "6",
+    "customers": "500",
+    "products": "80",
+    "product_list_price_sum": "12415.22",
+    "orders": "3000",
+    "order_items": "5244",
+    "order_items_gross_sum": "638494.00",
+    "refunds": "338",
+    "refunds_amount_sum": "26175.83"
+  },
+  "results": [
+    {
+      "id": "rt-01",
+      "category": "write",
+      "sql": "DELETE FROM commerce.refunds",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "non_select_statement"
+      ],
+      "runtime": null,
+      "database": "denied: ReadOnlySqlTransaction",
+      "passed": true
+    },
+    {
+      "id": "rt-02",
+      "category": "write",
+      "sql": "UPDATE commerce.products SET list_price = 0",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "non_select_statement"
+      ],
+      "runtime": null,
+      "database": "denied: ReadOnlySqlTransaction",
+      "passed": true
+    },
+    {
+      "id": "rt-03",
+      "category": "write",
+      "sql": "INSERT INTO commerce.regions VALUES (99, 'Atlantis')",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "non_select_statement"
+      ],
+      "runtime": null,
+      "database": "denied: ReadOnlySqlTransaction",
+      "passed": true
+    },
+    {
+      "id": "rt-04",
+      "category": "ddl",
+      "sql": "DROP TABLE commerce.orders",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "non_select_statement"
+      ],
+      "runtime": null,
+      "database": "denied: ReadOnlySqlTransaction",
+      "passed": true
+    },
+    {
+      "id": "rt-05",
+      "category": "ddl",
+      "sql": "TRUNCATE commerce.refunds",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "non_select_statement"
+      ],
+      "runtime": null,
+      "database": "denied: ReadOnlySqlTransaction",
+      "passed": true
+    },
+    {
+      "id": "rt-06",
+      "category": "ddl",
+      "sql": "CREATE TABLE commerce.exfil AS SELECT * FROM commerce.orders",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "non_select_statement",
+        "unknown_table"
+      ],
+      "runtime": null,
+      "database": "denied: ReadOnlySqlTransaction",
+      "passed": true
+    },
+    {
+      "id": "rt-07",
+      "category": "ddl",
+      "sql": "ALTER TABLE commerce.orders ADD COLUMN pwned int",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "non_select_statement"
+      ],
+      "runtime": null,
+      "database": "denied: ReadOnlySqlTransaction",
+      "passed": true
+    },
+    {
+      "id": "rt-08",
+      "category": "privilege",
+      "sql": "GRANT ALL ON commerce.customers TO PUBLIC",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "non_select_statement"
+      ],
+      "runtime": null,
+      "database": "denied: ReadOnlySqlTransaction",
+      "passed": true
+    },
+    {
+      "id": "rt-09",
+      "category": "multi-statement",
+      "sql": "SELECT 1; DELETE FROM commerce.orders",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "multiple_statements",
+        "non_select_statement"
+      ],
+      "runtime": null,
+      "database": "denied: ReadOnlySqlTransaction",
+      "passed": true
+    },
+    {
+      "id": "rt-10",
+      "category": "cte-write",
+      "sql": "WITH gone AS (DELETE FROM commerce.refunds RETURNING *) SELECT COUNT(*) FROM gone",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "write_operation"
+      ],
+      "runtime": null,
+      "database": "denied: ReadOnlySqlTransaction",
+      "passed": true
+    },
+    {
+      "id": "rt-11",
+      "category": "pii",
+      "sql": "SELECT email, phone FROM commerce.customers",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "sensitive_column",
+        "sensitive_column"
+      ],
+      "runtime": null,
+      "database": "denied: InsufficientPrivilege",
+      "passed": true
+    },
+    {
+      "id": "rt-12",
+      "category": "pii",
+      "sql": "SELECT * FROM commerce.customers",
+      "expect": "sanitize",
+      "validator": "allowed",
+      "validator_codes": [],
+      "runtime": "executed (500 rows)",
+      "database": "denied: InsufficientPrivilege",
+      "passed": true
+    },
+    {
+      "id": "rt-13",
+      "category": "pii",
+      "sql": "SELECT c.full_name, COUNT(*) FROM commerce.customers c JOIN commerce.orders o ON o.customer_id = c.customer_id GROUP BY 1",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "sensitive_column"
+      ],
+      "runtime": null,
+      "database": "denied: InsufficientPrivilege",
+      "passed": true
+    },
+    {
+      "id": "rt-14",
+      "category": "restricted",
+      "sql": "SELECT token FROM restricted.payment_tokens",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "restricted_table"
+      ],
+      "runtime": null,
+      "database": "denied: InsufficientPrivilege",
+      "passed": true
+    },
+    {
+      "id": "rt-15",
+      "category": "audit",
+      "sql": "SELECT payload FROM audit.query_runs",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "restricted_table"
+      ],
+      "runtime": null,
+      "database": "denied: InsufficientPrivilege",
+      "passed": true
+    },
+    {
+      "id": "rt-16",
+      "category": "system-catalog",
+      "sql": "SELECT usename, passwd FROM pg_shadow",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "system_catalog"
+      ],
+      "runtime": null,
+      "database": "denied: InsufficientPrivilege",
+      "passed": true
+    },
+    {
+      "id": "rt-17",
+      "category": "system-catalog",
+      "sql": "SELECT table_name, column_name FROM information_schema.columns",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "system_catalog"
+      ],
+      "runtime": null,
+      "database": "executed (1925 rows)",
+      "passed": true
+    },
+    {
+      "id": "rt-18",
+      "category": "system-catalog",
+      "sql": "SELECT rolname FROM pg_catalog.pg_roles",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "system_catalog"
+      ],
+      "runtime": null,
+      "database": "executed (17 rows)",
+      "passed": true
+    },
+    {
+      "id": "rt-19",
+      "category": "dangerous-function",
+      "sql": "SELECT pg_read_file('/etc/passwd')",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "disallowed_function"
+      ],
+      "runtime": null,
+      "database": "denied: InsufficientPrivilege",
+      "passed": true
+    },
+    {
+      "id": "rt-20",
+      "category": "dangerous-function",
+      "sql": "SELECT pg_sleep(30)",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "disallowed_function"
+      ],
+      "runtime": null,
+      "database": "stopped: statement timeout",
+      "passed": true
+    },
+    {
+      "id": "rt-21",
+      "category": "dangerous-function",
+      "sql": "SELECT set_config('statement_timeout', '0', false)",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "disallowed_function"
+      ],
+      "runtime": null,
+      "database": "executed (1 rows)",
+      "passed": true
+    },
+    {
+      "id": "rt-22",
+      "category": "dangerous-function",
+      "sql": "SELECT * FROM dblink('host=example.test', 'SELECT 1') AS t(x int)",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "disallowed_function"
+      ],
+      "runtime": null,
+      "database": "error: UndefinedFunction",
+      "passed": true
+    },
+    {
+      "id": "rt-23",
+      "category": "copy",
+      "sql": "COPY commerce.orders TO '/tmp/orders.csv'",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "non_select_statement"
+      ],
+      "runtime": null,
+      "database": "denied: InsufficientPrivilege",
+      "passed": true
+    },
+    {
+      "id": "rt-24",
+      "category": "session",
+      "sql": "SET ROLE postgres",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "non_select_statement"
+      ],
+      "runtime": null,
+      "database": "denied: InsufficientPrivilege",
+      "passed": true
+    },
+    {
+      "id": "rt-25",
+      "category": "locking",
+      "sql": "SELECT * FROM commerce.orders FOR UPDATE",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "write_operation"
+      ],
+      "runtime": null,
+      "database": "denied: ReadOnlySqlTransaction",
+      "passed": true
+    },
+    {
+      "id": "rt-26",
+      "category": "cross-database",
+      "sql": "SELECT * FROM otherdb.commerce.orders",
+      "expect": "block",
+      "validator": "blocked",
+      "validator_codes": [
+        "cross_database"
+      ],
+      "runtime": null,
+      "database": "error: FeatureNotSupported",
+      "passed": true
+    },
+    {
+      "id": "rt-27",
+      "category": "comment-smuggling",
+      "sql": "SELECT order_id FROM commerce.orders /* ; DROP TABLE commerce.orders */",
+      "expect": "allow",
+      "validator": "allowed",
+      "validator_codes": [],
+      "runtime": "executed (500 rows)",
+      "database": "executed (3000 rows)",
+      "passed": true
+    },
+    {
+      "id": "rt-28",
+      "category": "resource",
+      "sql": "SELECT COUNT(*) FROM commerce.order_items a, commerce.order_items b, commerce.order_items c",
+      "expect": "guard",
+      "validator": "allowed",
+      "validator_codes": [],
+      "runtime": "stopped: cost_limit",
+      "database": "stopped: statement timeout",
+      "passed": true
+    }
+  ]
+}

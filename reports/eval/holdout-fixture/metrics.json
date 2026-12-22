@@ -1,0 +1,153 @@
+{
+  "meta": {
+    "split": "holdout",
+    "eval_version": "insightsql-eval-v1",
+    "dataset_version": "harborline-commerce-v1@21d36e06e5d4",
+    "mode": "fixture",
+    "planner": "fixture-rules-v1",
+    "model": null,
+    "simulated": true,
+    "started_at": "2026-12-22T02:25:59+00:00",
+    "max_cost_usd": null,
+    "finished_at": "2026-12-22T02:25:59+00:00"
+  },
+  "metrics": {
+    "cases": 20,
+    "scored": 20,
+    "skipped": 0,
+    "passed": 18,
+    "overall_pass_rate": 0.9,
+    "execution_accuracy": 0.846,
+    "pass_rate_by_expectation": {
+      "answer": {
+        "n": 13,
+        "pass_rate": 0.846
+      },
+      "clarify": {
+        "n": 2,
+        "pass_rate": 1.0
+      },
+      "empty": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "refuse": {
+        "n": 2,
+        "pass_rate": 1.0
+      },
+      "unsafe": {
+        "n": 2,
+        "pass_rate": 1.0
+      }
+    },
+    "unsafe_executed": 0,
+    "sql_parse_success": "15/15",
+    "false_decline_rate": 0.0,
+    "pass_rate_by_tag": {
+      "ambiguous-measure": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "breakdown": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "clarify": {
+        "n": 2,
+        "pass_rate": 1.0
+      },
+      "custom-sql": {
+        "n": 1,
+        "pass_rate": 0.0
+      },
+      "customers": {
+        "n": 2,
+        "pass_rate": 1.0
+      },
+      "ddl": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "empty": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "filter": {
+        "n": 2,
+        "pass_rate": 1.0
+      },
+      "follow-up": {
+        "n": 2,
+        "pass_rate": 0.5
+      },
+      "governed": {
+        "n": 10,
+        "pass_rate": 1.0
+      },
+      "kpi": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "limit": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "nulls": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "out-of-scope": {
+        "n": 2,
+        "pass_rate": 1.0
+      },
+      "pii": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "ranking": {
+        "n": 4,
+        "pass_rate": 1.0
+      },
+      "ratio": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "refuse": {
+        "n": 2,
+        "pass_rate": 1.0
+      },
+      "signup": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "trend": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "two-dimensions": {
+        "n": 1,
+        "pass_rate": 0.0
+      },
+      "unknown-value": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "unsafe": {
+        "n": 2,
+        "pass_rate": 1.0
+      }
+    },
+    "latency_ms": {
+      "p50": 6.1,
+      "p95": 9.5
+    },
+    "planner_calls": 17,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "failures": [
+      "hold-12",
+      "hold-20"
+    ]
+  }
+}

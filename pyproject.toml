@@ -1,0 +1,76 @@
+[project]
+name = "insightsql"
+version = "0.1.0"
+description = "Governed conversational analytics: business questions to validated, read-only SQL over a synthetic commerce database."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "fastapi>=0.168,<0.169",
+    "uvicorn>=0.58,<0.59",
+    "pydantic>=2.14,<3",
+    "pydantic-settings>=2.16,<3",
+    "sqlglot>=30.41,<31",
+    "psycopg[binary]>=3.3,<3.4",
+    "anthropic>=2.24,<3",
+    "pyyaml>=6.0,<7",
+]
+
+[project.optional-dependencies]
+embedded-pg = ["pixeltable-pgserver>=0.7,<0.8"]
+
+[project.scripts]
+insightsql = "insightsql.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2,<10",
+    "ruff>=0.17,<0.18",
+    "mypy>=2.5,<3",
+    "httpx>=0.29,<0.30",
+    "types-pyyaml",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/insightsql"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S", "PTH", "C4"]
+ignore = [
+    "S101",   # assert is used for type narrowing of already-validated invariants
+    "S608",   # SQL is built from validated ASTs / compiler templates by design; see sql_policy.py
+    "RUF001", "RUF002", "RUF003",  # typographic quotes and dashes in user-facing text are intentional
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S311"]
+"src/insightsql/data/generator.py" = ["S311"]  # non-cryptographic RNG is correct for reproducible synthetic data
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["insightsql"]
+mypy_path = "src"
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["pixeltable_pgserver.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "integration: needs a seeded PostgreSQL (embedded or external)",
+    "live: calls the real Anthropic API; opt-in with INSIGHTSQL_RUN_LIVE_TESTS=1",
+]

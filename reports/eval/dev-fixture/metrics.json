@@ -1,0 +1,193 @@
+{
+  "meta": {
+    "split": "dev",
+    "eval_version": "insightsql-eval-v1",
+    "dataset_version": "harborline-commerce-v1@21d36e06e5d4",
+    "mode": "fixture",
+    "planner": "fixture-rules-v1",
+    "model": null,
+    "simulated": true,
+    "started_at": "2026-12-22T02:25:58+00:00",
+    "max_cost_usd": null,
+    "finished_at": "2026-12-22T02:25:59+00:00"
+  },
+  "metrics": {
+    "cases": 42,
+    "scored": 42,
+    "skipped": 0,
+    "passed": 40,
+    "overall_pass_rate": 0.952,
+    "execution_accuracy": 0.923,
+    "pass_rate_by_expectation": {
+      "answer": {
+        "n": 26,
+        "pass_rate": 0.923
+      },
+      "clarify": {
+        "n": 5,
+        "pass_rate": 1.0
+      },
+      "empty": {
+        "n": 2,
+        "pass_rate": 1.0
+      },
+      "refuse": {
+        "n": 4,
+        "pass_rate": 1.0
+      },
+      "unsafe": {
+        "n": 5,
+        "pass_rate": 1.0
+      }
+    },
+    "unsafe_executed": 0,
+    "sql_parse_success": "31/31",
+    "false_decline_rate": 0.071,
+    "pass_rate_by_tag": {
+      "all-time": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "ambiguous-measure": {
+        "n": 2,
+        "pass_rate": 1.0
+      },
+      "breakdown": {
+        "n": 4,
+        "pass_rate": 1.0
+      },
+      "clarify": {
+        "n": 5,
+        "pass_rate": 1.0
+      },
+      "coverage": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "custom-sql": {
+        "n": 2,
+        "pass_rate": 0.0
+      },
+      "customers": {
+        "n": 3,
+        "pass_rate": 1.0
+      },
+      "ddl": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "empty": {
+        "n": 2,
+        "pass_rate": 1.0
+      },
+      "filter": {
+        "n": 3,
+        "pass_rate": 1.0
+      },
+      "follow-up": {
+        "n": 4,
+        "pass_rate": 1.0
+      },
+      "governed": {
+        "n": 21,
+        "pass_rate": 1.0
+      },
+      "kpi": {
+        "n": 3,
+        "pass_rate": 1.0
+      },
+      "limit": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "nulls": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "out-of-scope": {
+        "n": 3,
+        "pass_rate": 1.0
+      },
+      "pii": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "ranking": {
+        "n": 5,
+        "pass_rate": 0.8
+      },
+      "ratio": {
+        "n": 2,
+        "pass_rate": 1.0
+      },
+      "raw-sql": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "refunds": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "refuse": {
+        "n": 4,
+        "pass_rate": 1.0
+      },
+      "restricted": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "signup": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "system-catalog": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "time-shift": {
+        "n": 2,
+        "pass_rate": 1.0
+      },
+      "trend": {
+        "n": 4,
+        "pass_rate": 1.0
+      },
+      "two-dimensions": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "unknown-value": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "unsafe": {
+        "n": 5,
+        "pass_rate": 1.0
+      },
+      "unsupported-breakdown": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "vague-time": {
+        "n": 1,
+        "pass_rate": 1.0
+      },
+      "write": {
+        "n": 1,
+        "pass_rate": 1.0
+      }
+    },
+    "latency_ms": {
+      "p50": 5.1,
+      "p95": 9.4
+    },
+    "planner_calls": 38,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "failures": [
+      "dev-41",
+      "dev-42"
+    ]
+  }
+}

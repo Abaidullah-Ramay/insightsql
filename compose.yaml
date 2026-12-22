@@ -1,0 +1,72 @@
+# Full stack in containers: PostgreSQL 16 -> one-shot seed -> API -> UI.
+# Requires a .env next to this file (copy .env.example). Ports bind to loopback only.
+#   docker compose up --build
+name: insightsql-03
+
+x-db-urls: &db-urls
+  INSIGHTSQL_DB_BACKEND: external
+  INSIGHTSQL_READER_URL: postgresql://insightsql_reader:${INSIGHTSQL_READER_PASSWORD:?set in .env}@db:5432/insightsql
+  INSIGHTSQL_AUDITOR_URL: postgresql://insightsql_auditor:${INSIGHTSQL_AUDITOR_PASSWORD:?set in .env}@db:5432/insightsql
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: insightsql_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U insightsql_admin -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Creates the database, loads the synthetic dataset (verified against the committed manifest hash) and
+  # provisions the least-privilege reader/auditor roles. Idempotent; the only service holding admin credentials.
+  seed:
+    build: .
+    command: ["insightsql", "seed"]
+    environment:
+      <<: *db-urls
+      INSIGHTSQL_ADMIN_URL: postgresql://insightsql_admin:${POSTGRES_PASSWORD}@db:5432/insightsql
+      INSIGHTSQL_READER_PASSWORD: ${INSIGHTSQL_READER_PASSWORD}
+      INSIGHTSQL_AUDITOR_PASSWORD: ${INSIGHTSQL_AUDITOR_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build: .
+    environment:
+      <<: *db-urls
+      INSIGHTSQL_MODE: ${INSIGHTSQL_MODE:-fixture}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      INSIGHTSQL_CORS_ORIGINS: '["http://127.0.0.1:3103","http://localhost:3103"]'
+    ports:
+      - "127.0.0.1:8103:8103"
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    healthcheck:
+      # Readiness, not just liveness: reader role, audit store and dataset row counts.
+      test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8103/readyz', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 6
+
+  ui:
+    build: ./frontend
+    environment:
+      INSIGHTSQL_API_URL: http://api:8103
+    ports:
+      - "127.0.0.1:3103:3103"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:

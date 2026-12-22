@@ -1,0 +1,89 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python — lint, types, tests, fixture eval, red team
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: insightsql_admin
+          POSTGRES_PASSWORD: ci-admin-password
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U insightsql_admin -d postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      # Disposable CI database; these credentials exist only inside this job's service container.
+      INSIGHTSQL_MODE: fixture
+      INSIGHTSQL_DB_BACKEND: external
+      INSIGHTSQL_DATABASE_NAME: insightsql_ci
+      INSIGHTSQL_ADMIN_URL: postgresql://insightsql_admin:ci-admin-password@localhost:5432/insightsql_ci
+      INSIGHTSQL_READER_PASSWORD: ci-reader-password
+      INSIGHTSQL_AUDITOR_PASSWORD: ci-auditor-password
+      INSIGHTSQL_READER_URL: postgresql://insightsql_reader:ci-reader-password@localhost:5432/insightsql_ci
+      INSIGHTSQL_AUDITOR_URL: postgresql://insightsql_auditor:ci-auditor-password@localhost:5432/insightsql_ci
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.5"
+      - name: Install (locked, no embedded-pg extra)
+        run: uv sync --frozen
+      - name: Ruff lint
+        run: uv run ruff check src tests scripts
+      - name: Ruff format
+        run: uv run ruff format --check src tests scripts
+      - name: Mypy (strict)
+        run: uv run mypy
+      - name: Unit and integration tests (live provider tests skip without opt-in)
+        run: uv run pytest
+      - name: Seed demo database
+        run: uv run insightsql seed
+      - name: Fixture evaluation (dev, holdout) and red-team matrix
+        run: |
+          uv run insightsql eval --split dev --out ci-reports/dev-fixture
+          uv run insightsql eval --split holdout --out ci-reports/holdout-fixture
+          uv run insightsql redteam --out ci-reports
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-reports
+          path: ci-reports/
+          if-no-files-found: ignore
+
+  frontend:
+    name: Frontend — lint, types, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build

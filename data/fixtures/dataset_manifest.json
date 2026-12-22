@@ -1,0 +1,21 @@
+{
+  "coverage": {
+    "end_exclusive": "2026-07-01",
+    "start": "2025-01-01"
+  },
+  "dataset_version": "harborline-commerce-v1",
+  "generator": "insightsql.data.generator.generate_dataset",
+  "notes": "Fictional data. See docs/DATA_AND_EVAL.md for generating assumptions and known synthetic bias.",
+  "row_counts": {
+    "commerce.customers": 500,
+    "commerce.order_items": 5244,
+    "commerce.orders": 3000,
+    "commerce.products": 80,
+    "commerce.refunds": 338,
+    "commerce.regions": 6,
+    "restricted.payment_tokens": 500
+  },
+  "scenario_reference_date": "2026-07-01",
+  "seed": 20260701,
+  "sha256": "21d36e06e5d480f117c917f98d55869a7e764fab8699702d91a532eac1817107"
+}
