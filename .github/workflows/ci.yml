@@ -40,7 +40,7 @@ jobs:
       INSIGHTSQL_AUDITOR_URL: postgresql://insightsql_auditor:ci-auditor-password@localhost:5432/insightsql_ci
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "0.13.5"
       - name: Install (locked, no embedded-pg extra)
