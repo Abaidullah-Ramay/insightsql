@@ -93,7 +93,7 @@ All commands run from the project directory on 2026-12-22 unless noted.
 | Frontend `npm run lint`, `npm run typecheck`, `npm run build` | clean |
 | Browser (Playwright, headless Chromium) | desktop 1440 px light and dark, mobile 390 px: no console errors, no horizontal overflow. Bugs found and fixed: one-point “trend”, unordered months after a ranked follow-up, NULL aggregate shown as “n/a”, ambiguous measure inheriting context, mobile tab row collapsing and thread overlap |
 | `docker compose up --build` (Docker 29.4.0) | 3 images built; db/api/ui healthy, seed exited 0 (hash matches); `scripts/smoke.py --ui` passed against the containers; api uid 10001, ui `node`; a second `up` re-ran the seed and kept the audit log (6 runs before and after); stack removed with `down -v` |
-| GitHub Actions | first runs on GitHub caught two CI-only issues, both fixed: strict mypy failed without the `embedded-pg` extra (untyped `get_uri`), and the role-escalation checks targeted `postgres`, which doesn't exist where the superuser has another name. The red-team set moved to v3. The final run passed: 193 passed, 1 skipped; fixture evaluation and red team identical to the local runs |
+| GitHub Actions | first runs on GitHub caught two CI-only issues, both fixed: strict mypy failed without the `embedded-pg` extra (untyped `get_uri`), and the role-escalation checks targeted `postgres`, which doesn't exist where the superuser has another name. The red-team set moved to v3. The latest run passed: 195 passed, 1 skipped; fixture evaluation and red team identical to the local runs |
 | Live Anthropic planner | contract-tested with a fake client; **live smoke pending**: needs `ant auth login` or `ANTHROPIC_API_KEY`, and approval to spend |
 
 ## Open items

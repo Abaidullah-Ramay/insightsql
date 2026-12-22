@@ -4,7 +4,7 @@
 
 - Locally (macOS, embedded PostgreSQL 16): the API, the UI in development and production builds, the Next.js standalone server, and the external-database code path.
 - Docker Compose (Docker 29.4, password-authenticated `postgres:16-alpine`): all three images build. The stack comes up healthy (db → seed exits 0 → api readiness check → ui). `scripts/smoke.py --ui` passes against the containers. Both app containers run as non-root (api uid 10001, ui `node`). A second `docker compose up` re-runs the seed and the audit log keeps its runs. Image sizes: api/seed 441 MB, ui 287 MB.
-- GitHub Actions on `main` passes (password-authenticated `postgres:16` service): 193 passed, 1 skipped; dev 40/42 and holdout 18/20 in fixture mode; red team 28/28. These match the local runs.
+- GitHub Actions on `main` passes (password-authenticated `postgres:16` service): 195 passed, 1 skipped; dev 40/42 and holdout 18/20 in fixture mode; red team 28/28. These match the local runs.
 
 ## Runtime requirements
 
