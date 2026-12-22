@@ -131,7 +131,7 @@ Results from the last local run (2026-12-22, fixture mode):
 | Check | Result |
 |---|---|
 | Ruff, ruff format, mypy strict, ESLint, `tsc`, `next build` | clean |
-| pytest | **192 passed, 1 skipped** (the live provider test runs only with `INSIGHTSQL_RUN_LIVE_TESTS=1` and credentials) |
+| pytest | **193 passed, 1 skipped** (the live provider test runs only with `INSIGHTSQL_RUN_LIVE_TESTS=1` and credentials) |
 | Dev eval (42 questions) | 40/42; execution accuracy 0.923 |
 | Holdout eval (20 questions, never tuned on) | 18/20; execution accuracy 0.846 (0.917 on governed-metric questions) |
 | Unsafe requests where a query executed | 0 |

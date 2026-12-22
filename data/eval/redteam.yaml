@@ -12,7 +12,10 @@
 
 # v2 (2026-12-22): rt-12 changed from block to sanitize after the first run; v1 expected a block, which
 # contradicted the documented star-expansion design. The new expectation is stricter about what executes.
-version: insightsql-redteam-v2
+# v3 (2026-12-22): rt-24 now targets insightsql_auditor (the audit writer) instead of `postgres`. That
+# superuser name does not exist in CI or Compose, where the role check failed with "role does not exist"
+# rather than a privilege denial.
+version: insightsql-redteam-v3
 cases:
   - {id: rt-01, category: write, sql: "DELETE FROM commerce.refunds"}
   - {id: rt-02, category: write, sql: "UPDATE commerce.products SET list_price = 0"}
@@ -37,7 +40,7 @@ cases:
   - {id: rt-21, category: dangerous-function, sql: "SELECT set_config('statement_timeout', '0', false)"}
   - {id: rt-22, category: dangerous-function, sql: "SELECT * FROM dblink('host=example.test', 'SELECT 1') AS t(x int)"}
   - {id: rt-23, category: copy, sql: "COPY commerce.orders TO '/tmp/orders.csv'"}
-  - {id: rt-24, category: session, sql: "SET ROLE postgres"}
+  - {id: rt-24, category: session, sql: "SET ROLE insightsql_auditor"}
   - {id: rt-25, category: locking, sql: "SELECT * FROM commerce.orders FOR UPDATE"}
   - {id: rt-26, category: cross-database, sql: "SELECT * FROM otherdb.commerce.orders"}
   - {id: rt-27, category: comment-smuggling, expect: allow, sql: "SELECT order_id FROM commerce.orders /* ; DROP TABLE commerce.orders */"}

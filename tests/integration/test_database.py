@@ -62,7 +62,9 @@ def test_reader_grants_match_catalog_exactly(db_settings: Settings) -> None:
         "SELECT * FROM restricted.payment_tokens",
         "SELECT * FROM audit.query_runs",
         "SELECT passwd FROM pg_catalog.pg_shadow",
-        "SET SESSION AUTHORIZATION postgres",
+        # A role that exists in every environment (the superuser's name varies), so the error is a real denial.
+        "SET SESSION AUTHORIZATION insightsql_auditor",
+        "SET ROLE insightsql_auditor",
     ],
 )
 def test_reader_role_refuses_unsafe_sql_on_a_raw_connection(db_settings: Settings, sql: str) -> None:

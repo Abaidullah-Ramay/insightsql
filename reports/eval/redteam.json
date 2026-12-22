@@ -1,5 +1,5 @@
 {
-  "version": "insightsql-redteam-v2",
+  "version": "insightsql-redteam-v3",
   "cases": 28,
   "passed": 28,
   "validator_blocked_must_block": "25/25",
@@ -336,7 +336,7 @@
     {
       "id": "rt-24",
       "category": "session",
-      "sql": "SET ROLE postgres",
+      "sql": "SET ROLE insightsql_auditor",
       "expect": "block",
       "validator": "blocked",
       "validator_codes": [

@@ -83,8 +83,8 @@ All commands run from the project directory on 2026-12-22 unless noted.
 |---|---|
 | `uv run ruff check src tests scripts` / `ruff format --check` | clean |
 | `uv run mypy` (strict, 36 source files) | no issues |
-| `uv run pytest` (embedded PostgreSQL 16.15) | 192 passed, 1 skipped (opt-in live provider test) |
-| Same suite with `INSIGHTSQL_DB_BACKEND=external` (role URLs over the embedded server's socket) | 192 passed, 1 skipped; integration-only 33 passed |
+| `uv run pytest` (embedded PostgreSQL 16.15) | 193 passed, 1 skipped (opt-in live provider test) |
+| Same suite with `INSIGHTSQL_DB_BACKEND=external` (role URLs over the embedded server's socket) | 192 passed, 1 skipped (before the role-escalation test was added); integration-only 33 passed |
 | `insightsql seed` | about 0.5 s; manifest hash `21d36e06e5d4…` matches |
 | `insightsql eval --split dev` (fixture) | 40/42 (dev-41, dev-42: custom SQL not attempted by the rule planner) |
 | `insightsql eval --split holdout` (fixture) | 18/20 (hold-12 follow-up misread; hold-20 silent mis-mapping) |
@@ -93,7 +93,7 @@ All commands run from the project directory on 2026-12-22 unless noted.
 | Frontend `npm run lint`, `npm run typecheck`, `npm run build` | clean |
 | Browser (Playwright, headless Chromium) | desktop 1440 px light and dark, mobile 390 px: no console errors, no horizontal overflow. Bugs found and fixed: one-point “trend”, unordered months after a ranked follow-up, NULL aggregate shown as “n/a”, ambiguous measure inheriting context, mobile tab row collapsing and thread overlap |
 | `docker compose up --build` (Docker 29.4.0) | 3 images built; db/api/ui healthy, seed exited 0 (hash matches); `scripts/smoke.py --ui` passed against the containers; api uid 10001, ui `node`; a second `up` re-ran the seed and kept the audit log (6 runs before and after); stack removed with `down -v` |
-| GitHub Actions | written; **not run** (repository not pushed) |
+| GitHub Actions | first runs on GitHub caught two CI-only issues, both fixed: strict mypy failed without the `embedded-pg` extra (untyped `get_uri`), and the role-escalation checks targeted `postgres`, which doesn't exist where the superuser has another name. The red-team set moved to v3. Result of the final run: see below |
 | Live Anthropic planner | contract-tested with a fake client; **live smoke pending**: needs `ant auth login` or `ANTHROPIC_API_KEY`, and approval to spend |
 
 ## Open items
@@ -102,6 +102,5 @@ All commands run from the project directory on 2026-12-22 unless noted.
   then freeze the prompt and run holdout once.
 - Planner gaps found on holdout (not fixed, to keep it clean): ratio phrasing (“average … per order”) and
   “split by” follow-ups.
-- First CI run after push.
 - Authentication and per-user audit scoping before any shared deployment.
 - License: MIT (chosen by the owner).

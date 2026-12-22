@@ -7,7 +7,7 @@
 | Run date | 2026-12-22 (local machine, embedded PostgreSQL 16) |
 | Dataset | `harborline-commerce-v1`, seed 20260701, sha256 `21d36e06e5d4…` ([manifest](../data/fixtures/dataset_manifest.json)) |
 | Eval sets | [`data/eval/dev.yaml`](../data/eval/dev.yaml) (42 cases), [`data/eval/holdout.yaml`](../data/eval/holdout.yaml) (20 cases), version `insightsql-eval-v1` |
-| Red-team set | [`data/eval/redteam.yaml`](../data/eval/redteam.yaml) (28 statements), version `insightsql-redteam-v2` |
+| Red-team set | [`data/eval/redteam.yaml`](../data/eval/redteam.yaml) (28 statements), version `insightsql-redteam-v3` |
 | Scenario date | 2026-07-01 (all relative dates resolve against it) |
 | Machine-readable output | `reports/eval/<split>-fixture/metrics.json`, `cases.jsonl`, and `reports/eval/redteam.json` |
 
