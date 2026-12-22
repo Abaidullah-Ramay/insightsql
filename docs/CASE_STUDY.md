@@ -60,7 +60,7 @@ All of this is in fixture mode, on synthetic data. Details are in [EVALUATION_RE
 - **The live LLM planner has not been run against the API** (no credentials on the build machine, and spending needs the owner's approval). Its request shape, error handling and cost accounting are contract-tested with a fake client. Live accuracy, latency and cost are unknown.
 - **The rule planner's coverage is narrow.** It doesn't attempt custom SQL, and the evaluation was written by the same person who wrote the rules.
 - **No authentication or per-user isolation.** This is a single-user local demo.
-- **CI is written but has not run** (not pushed). The Compose stack was built and smoke-tested locally.
+- **Not deployed.** The Compose stack was built and smoke-tested locally, and CI passes on GitHub. There is no hosted instance.
 
 ## Next steps
 

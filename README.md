@@ -151,7 +151,7 @@ docker compose up --build
 
 `.github/workflows/ci.yml` runs Ruff, mypy, pytest against a `postgres:16` service, the fixture evaluations, the red-team matrix, and the frontend lint, typecheck and build. It makes no paid or LLM calls.
 
-**Verified locally (Docker 29.4):** `docker compose up --build` builds all three images. PostgreSQL becomes healthy, the one-shot seed exits 0 with the manifest hash matching, and the API (readiness check) and UI become healthy. `scripts/smoke.py --ui http://127.0.0.1:3103` passes against the containers. The API runs as uid 10001 and the UI as `node`. A second `up` re-runs the seed and keeps the audit log. **Not yet verified:** CI, because the repository hasn't been pushed. Operations notes: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+**Verified locally (Docker 29.4):** `docker compose up --build` builds all three images. PostgreSQL becomes healthy, the one-shot seed exits 0 with the manifest hash matching, and the API (readiness check) and UI become healthy. `scripts/smoke.py --ui http://127.0.0.1:3103` passes against the containers. The API runs as uid 10001 and the UI as `node`. A second `up` re-runs the seed and keeps the audit log. **CI:** GitHub Actions on `main` passes (password-authenticated `postgres:16` service): 193 passed, 1 skipped; dev 40/42 and holdout 18/20 in fixture mode; red team 28/28. These match the local runs. Operations notes: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Project layout
 
