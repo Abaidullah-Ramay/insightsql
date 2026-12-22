@@ -83,7 +83,7 @@ All commands run from the project directory on 2026-12-22 unless noted.
 |---|---|
 | `uv run ruff check src tests scripts` / `ruff format --check` | clean |
 | `uv run mypy` (strict, 36 source files) | no issues |
-| `uv run pytest` (embedded PostgreSQL 16.15) | 193 passed, 1 skipped (opt-in live provider test) |
+| `uv run pytest` (embedded PostgreSQL 16.15) | 195 passed, 1 skipped (opt-in live provider test) |
 | Same suite with `INSIGHTSQL_DB_BACKEND=external` (role URLs over the embedded server's socket) | 192 passed, 1 skipped (before the role-escalation test was added); integration-only 33 passed |
 | `insightsql seed` | about 0.5 s; manifest hash `21d36e06e5d4…` matches |
 | `insightsql eval --split dev` (fixture) | 40/42 (dev-41, dev-42: custom SQL not attempted by the rule planner) |

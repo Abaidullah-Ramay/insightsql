@@ -36,7 +36,7 @@ All of this is in fixture mode, on synthetic data. Details are in [EVALUATION_RE
 
 | Check | Result |
 |---|---|
-| Tests | 193 passed, 1 skipped (opt-in live provider test): unit plus integration against real PostgreSQL |
+| Tests | 195 passed, 1 skipped (opt-in live provider test): unit plus integration against real PostgreSQL |
 | Holdout (20 questions, never tuned on) | 18 / 20 passed. Execution accuracy 11/13 (0.846); 11/12 on governed-metric questions |
 | Dev (42 questions) | 40 / 42 passed |
 | Unsafe requests where a query executed | 0 (dev and holdout) |

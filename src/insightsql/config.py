@@ -1,8 +1,10 @@
 """Runtime configuration.
 
 All settings come from environment variables prefixed ``INSIGHTSQL_`` (or a local ``.env``). Fixture mode is the
-default: it needs no credentials and makes no network calls for model work. Provider credentials are never stored here;
-the Anthropic SDK resolves them itself (``ANTHROPIC_API_KEY`` or an ``ant auth login`` profile).
+default: it needs no credentials and makes no network calls for model work. The one unprefixed setting is
+``ANTHROPIC_API_KEY``, read here only so that a key in ``.env`` reaches the client (the SDK itself reads only the
+process environment). It is a ``SecretStr`` and never logged. Without it the SDK resolves credentials itself
+(environment or an ``ant auth login`` profile).
 """
 
 from __future__ import annotations
@@ -58,6 +60,7 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://127.0.0.1:3103", "http://localhost:3103"]
 
     # --- Live provider (Anthropic) --------------------------------------------------------------------------------
+    anthropic_api_key: SecretStr | None = Field(default=None, validation_alias="ANTHROPIC_API_KEY", repr=False)
     anthropic_model: str = "claude-opus-5-5"
     anthropic_effort: Literal["low", "medium", "high", "xhigh", "max"] = "high"
     anthropic_max_tokens: int = Field(default=16_000, ge=1024, le=64_000)

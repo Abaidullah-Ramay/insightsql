@@ -188,6 +188,26 @@ def test_provider_failures_are_not_retried_by_the_pipeline(exc: Exception, code:
     assert err.value.code == code and not err.value.recoverable
 
 
+def test_api_key_from_dotenv_reaches_the_client(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    # The SDK reads only os.environ; a key that exists only in .env must still be passed through.
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    env_file = tmp_path / ".env"
+    env_file.write_text("ANTHROPIC_API_KEY=sk-ant-test-dotenv\n")
+    settings = Settings(_env_file=env_file)  # type: ignore[call-arg]
+    assert settings.anthropic_api_key is not None
+    assert "sk-ant-test-dotenv" not in repr(settings)
+    client = AnthropicPlanner(settings)._get_client()
+    assert client.api_key == "sk-ant-test-dotenv"
+
+
+def test_without_a_key_the_sdk_resolves_credentials(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    settings = Settings(_env_file=None)  # type: ignore[call-arg]
+    assert settings.anthropic_api_key is None
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-environ")
+    assert AnthropicPlanner(settings)._get_client().api_key == "sk-ant-test-environ"
+
+
 def test_prompt_is_static_and_mentions_no_pii_columns() -> None:
     assert "email" not in SYSTEM_PROMPT and "full_name" not in SYSTEM_PROMPT
     assert "2026-07-01" in SYSTEM_PROMPT

@@ -88,7 +88,7 @@ uv run python scripts/smoke.py --ui http://127.0.0.1:3103   # end-to-end checks 
 | UI label | “Fixture mode · simulated planner (no LLM)” | “Live mode · <model>” |
 | Verified | yes (tests, eval, browser) | contract tests with a fake client; **live run pending** |
 
-To enable live mode, sign in with `ant auth login` (or set `ANTHROPIC_API_KEY`), then start the API with `INSIGHTSQL_MODE=live uv run insightsql serve`. Everything the safety layers do is identical in both modes. What is sent to the provider: the question, the previous turn's question and structured intent, the failed SQL and validator errors when repairing, and a static catalog without PII columns. Result rows are never sent.
+To enable live mode, sign in with `ant auth login` (or set `ANTHROPIC_API_KEY` in your environment or in `.env`), then start the API with `INSIGHTSQL_MODE=live uv run insightsql serve`. Everything the safety layers do is identical in both modes. What is sent to the provider: the question, the previous turn's question and structured intent, the failed SQL and validator errors when repairing, and a static catalog without PII columns. Result rows are never sent.
 
 ## Configuration
 
@@ -131,7 +131,7 @@ Results from the last local run (2026-12-22, fixture mode):
 | Check | Result |
 |---|---|
 | Ruff, ruff format, mypy strict, ESLint, `tsc`, `next build` | clean |
-| pytest | **193 passed, 1 skipped** (the live provider test runs only with `INSIGHTSQL_RUN_LIVE_TESTS=1` and credentials) |
+| pytest | **195 passed, 1 skipped** (the live provider test runs only with `INSIGHTSQL_RUN_LIVE_TESTS=1` and credentials) |
 | Dev eval (42 questions) | 40/42; execution accuracy 0.923 |
 | Holdout eval (20 questions, never tuned on) | 18/20; execution accuracy 0.846 (0.917 on governed-metric questions) |
 | Unsafe requests where a query executed | 0 |

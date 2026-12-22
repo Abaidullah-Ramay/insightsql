@@ -109,9 +109,13 @@ class AnthropicPlanner:
     def _get_client(self) -> Any:
         if self._client is None:
             try:
-                # Credentials are resolved by the SDK (ANTHROPIC_API_KEY or an `ant auth login` profile).
+                # An explicit key (environment or .env) wins; otherwise the SDK resolves credentials itself,
+                # including an `ant auth login` profile.
+                key = self._settings.anthropic_api_key
                 self._client = anthropic.Anthropic(
-                    timeout=self._settings.anthropic_timeout_s, max_retries=self._settings.anthropic_max_retries
+                    timeout=self._settings.anthropic_timeout_s,
+                    max_retries=self._settings.anthropic_max_retries,
+                    api_key=key.get_secret_value() if key is not None else None,
                 )
             except anthropic.AnthropicError as exc:
                 raise PlannerError(
