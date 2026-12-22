@@ -1,7 +1,7 @@
 # Build status — InsightSQL
 
 Living record of plan, decisions, checkpoints and verified results. Updated at every milestone.
-Last updated: 2026-12-22 (all milestones complete locally; live LLM run, Docker and CI execution pending).
+Last updated: 2026-12-22 (all milestones complete. Published to GitHub with CI passing, Docker Compose verified, live smoke test done; full live evaluation pending).
 
 ## Environment observed at start (2026-12-22)
 
@@ -11,7 +11,7 @@ Last updated: 2026-12-22 (all milestones complete locally; live LLM run, Docker 
 | Node / npm | v26.0.0 / 11.12.1 |
 | Docker | Daemon unavailable during the initial build. Later Docker 29.4.0 became available, and the Compose stack was built and verified (see evidence) |
 | PostgreSQL | No server installed. `pixeltable-pgserver` 0.7.2 (bundled PostgreSQL 16 binaries) runs a real server project-locally on a Unix socket |
-| Anthropic credentials | `ANTHROPIC_API_KEY` unset, `ant` CLI absent → live LLM smoke is **pending** |
+| Anthropic credentials | none at first. Later the owner added `ANTHROPIC_API_KEY` to the gitignored `.env`; checked with a free models lookup |
 | Network | PyPI / npm registries reachable; versions below verified there on 2026-12-22 |
 
 ## Plan (milestones)
@@ -22,7 +22,7 @@ Last updated: 2026-12-22 (all milestones complete locally; live LLM run, Docker 
 - [x] M3 Vertical slice — fixture planner → semantic compiler → AST policy → read-only runner → checks → grounded
       narrative → FastAPI → Next.js UI. Demo question answered; destructive request blocked.
 - [x] M4 Core features — follow-ups, clarifications, audit trail (fail-closed), EXPLAIN cost guard, Anthropic planner
-      with structured output + bounded repair + cost cap (contract-tested; **live run pending**), polished UI.
+      with structured output + bounded repair + cost cap (contract-tested; live smoke test passed), polished UI.
 - [x] M5 Evaluation & red team — 42 dev / 20 holdout questions with hand-written reference SQL, deterministic scorer,
       28-statement red-team matrix per layer. Report: [EVALUATION_REPORT.md](EVALUATION_REPORT.md).
 - [x] M6 Delivery — lint/type/tests clean, smoke script, Dockerfiles + compose.yaml (built and smoke-tested),
@@ -60,7 +60,7 @@ Last updated: 2026-12-22 (all milestones complete locally; live LLM run, Docker 
 | Rule-based fixture planner overfits to questions I wrote | Holdout written with different phrasings and never used for tuning; results reported as-is |
 | sqlglot `qualify` rejects some valid SQL | Fails closed with a recoverable error; reference SQL suite exercises it |
 | Readers can still read `pg_catalog`/`information_schema` at DB level | Validator blocks system schemas; documented as validator-only control in the red-team matrix |
-| Live model quality unmeasured | Clearly labeled pending; live eval command guarded by explicit spend flag |
+| Live model quality only smoke-tested | Labeled as such; live eval command guarded by an explicit spend flag and a cost cap |
 
 ## Additional decisions made during the build
 
@@ -94,7 +94,7 @@ All commands run from the project directory on 2026-12-22 unless noted.
 | Browser (Playwright, headless Chromium) | desktop 1440 px light and dark, mobile 390 px: no console errors, no horizontal overflow. Bugs found and fixed: one-point “trend”, unordered months after a ranked follow-up, NULL aggregate shown as “n/a”, ambiguous measure inheriting context, mobile tab row collapsing and thread overlap |
 | `docker compose up --build` (Docker 29.4.0) | 3 images built; db/api/ui healthy, seed exited 0 (hash matches); `scripts/smoke.py --ui` passed against the containers; api uid 10001, ui `node`; a second `up` re-ran the seed and kept the audit log (6 runs before and after); stack removed with `down -v` |
 | GitHub Actions | first runs on GitHub caught two CI-only issues, both fixed: strict mypy failed without the `embedded-pg` extra (untyped `get_uri`), and the role-escalation checks targeted `postgres`, which doesn't exist where the superuser has another name. The red-team set moved to v3. The latest run passed: 195 passed, 1 skipped; fixture evaluation and red team identical to the local runs |
-| Live Anthropic planner | contract-tested with a fake client; **live smoke pending**: needs `ant auth login` or `ANTHROPIC_API_KEY`, and approval to spend |
+| Live Anthropic planner | contract-tested. Live smoke test (`claude-opus-5-5`, 4 questions, 3 calls, est. $0.034): governed answer correct, injection refused, custom SQL correct and validated, vague question clarified. See `reports/live/smoke-2026-12-22.json`. Fixed along the way: a key in `.env` didn't reach the SDK. Live dev/holdout evaluation not yet run |
 
 ## Open items
 

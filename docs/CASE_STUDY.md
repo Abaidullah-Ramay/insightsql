@@ -57,7 +57,7 @@ All of this is in fixture mode, on synthetic data. Details are in [EVALUATION_RE
 
 ## Limits
 
-- **The live LLM planner has not been run against the API** (no credentials on the build machine, and spending needs the owner's approval). Its request shape, error handling and cost accounting are contract-tested with a fake client. Live accuracy, latency and cost are unknown.
+- **The live LLM planner is only smoke-tested.** Four live questions behaved correctly: a governed answer, a refusal, custom SQL and a clarification, at about $0.034 and ≈ 4 s per model call. Accuracy on the evaluation sets is still unmeasured. Text answers for custom SQL are generic.
 - **The rule planner's coverage is narrow.** It doesn't attempt custom SQL, and the evaluation was written by the same person who wrote the rules.
 - **No authentication or per-user isolation.** This is a single-user local demo.
 - **Not deployed.** The Compose stack was built and smoke-tested locally, and CI passes on GitHub. There is no hosted instance.

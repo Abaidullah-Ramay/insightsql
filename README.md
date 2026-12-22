@@ -2,7 +2,7 @@
 
 Ask business questions in plain language. InsightSQL turns them into **validated, read-only SQL**, runs it against a realistic synthetic commerce database, and answers with a chart, a narrative computed from the result rows, and a **full audit trail**: the SQL as generated and as executed, the metric definition, the policy decision, and timed pipeline steps. Ambiguous questions get a clarifying question. Destructive or sensitive requests are blocked before anything runs.
 
-> **Fictional data, local demo.** “Harborline Goods” and all of its data are synthetic. Results here demonstrate query correctness and governance, not business impact. Status: runs locally and is verified in **fixture mode**. The live LLM planner is implemented and contract-tested, but its **live run is pending** (see [Fixture vs live](#fixture-mode-vs-live-mode)).
+> **Fictional data, local demo.** “Harborline Goods” and all of its data are synthetic. Results here demonstrate query correctness and governance, not business impact. Status: runs locally and is verified in **fixture mode**. The live LLM planner is contract-tested and passed a 4-question live smoke test against `claude-opus-5-5`. Its full live evaluation hasn't been run yet (see [Fixture vs live](#fixture-mode-vs-live-mode)).
 
 ![InsightSQL answering “Which categories had the greatest net revenue last quarter?”](docs/screenshots/answered-light.png)
 
@@ -86,7 +86,7 @@ uv run python scripts/smoke.py --ui http://127.0.0.1:3103   # end-to-end checks 
 | Network / cost | none | paid API calls (≤ 3 per question, estimated-cost cap per question) |
 | Free-form SQL for custom questions | not attempted (declines) | yes, validated like all SQL |
 | UI label | “Fixture mode · simulated planner (no LLM)” | “Live mode · <model>” |
-| Verified | yes (tests, eval, browser) | contract tests with a fake client; **live run pending** |
+| Verified | yes (tests, eval, browser) | contract tests with a fake client, plus a 4-question live smoke test (all correct, about $0.034). **Full live evaluation not yet run** |
 
 To enable live mode, sign in with `ant auth login` (or set `ANTHROPIC_API_KEY` in your environment or in `.env`), then start the API with `INSIGHTSQL_MODE=live uv run insightsql serve`. Everything the safety layers do is identical in both modes. What is sent to the provider: the question, the previous turn's question and structured intent, the failed SQL and validator errors when repairing, and a static catalog without PII columns. Result rows are never sent.
 
@@ -177,7 +177,7 @@ docs/                  architecture, data & eval, evaluation report, case study,
 
 ## Limitations
 
-- **The live LLM planner has not been run against the API.** Its accuracy, latency and cost are unmeasured. The rule planner covers the governed metrics and common phrasings only, and declines custom questions.
+- **Live LLM quality is only smoke-tested.** Four live questions behaved correctly ([`reports/live/smoke-2026-12-22.json`](reports/live/smoke-2026-12-22.json)), but accuracy on the evaluation sets is unmeasured. When the model writes custom SQL, the text answer is generic (“The query returned 8 rows…”); the table and chart carry the result. The rule planner covers the governed metrics and common phrasings only, and declines custom questions.
 - **The rule planner can still misread a question.** The holdout found one silent mis-mapping and one misread follow-up (see the evaluation report).
 - **No authentication or per-user isolation.** It is a single-user local demo and must not be exposed publicly as-is.
 - **The database role alone does not stop catalog metadata reads** (`information_schema`, `pg_roles`). That control is validator-only, and is documented as residual risk.
